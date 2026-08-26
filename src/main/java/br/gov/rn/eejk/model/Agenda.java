@@ -2,6 +2,8 @@ package br.gov.rn.eejk.model; // Define que esta classe pertence ao pacote model
 
 import java.util.ArrayList; // Importa a classe ArrayList
 
+import jakarta.persistence.Entity;
+
 public class Agenda { // Cria a classe Agenda
 
     private ArrayList<Contato> contatos; // Cria uma lista de contatos
