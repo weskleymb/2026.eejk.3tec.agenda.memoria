@@ -1,63 +1,114 @@
-# Agenda em Memória
+# Agenda EETIJK — Spring Boot + JPA + SQLite
 
-Projeto 01 - Agenda em Memória.
+Evolução didática do projeto **Agenda em Memória** da disciplina Desenvolvimento de Sistemas.
 
-Aplicação Java (console) para cadastrar, listar, buscar, atualizar, remover e favoritar contatos, usando armazenamento em memória (`ArrayList`). O build é gerenciado via Maven.
+A versão original trabalhava POO e `ArrayList`. Esta branch transforma o mesmo domínio em uma aplicação web organizada em camadas, com persistência e autenticação.
 
-Projeto didático, criado para exercitar conceitos de Programação Orientada a Objetos (POO), como classe, objeto, atributo, método, encapsulamento, herança, classe abstrata, interface e repository.
+## Tecnologias
+
+- Java 17
+- Spring Boot 4.1.1
+- Spring MVC
+- Spring Data JPA
+- Hibernate ORM
+- SQLite
+- Thymeleaf
+- Spring Security
+- BCrypt
+- Maven
+
+## Camadas
+
+```text
+controller → service → repository → SQLite
+     ↓          ↓
+    DTO       model
+     ↓
+ Thymeleaf
+```
+
+## Estrutura
+
+```text
+src/main/java/br/gov/rn/eejk
+├── AgendaApplication.java
+├── config
+│   ├── DataInitializer.java
+│   └── SecurityConfig.java
+├── controller
+│   ├── AuthController.java
+│   └── ContatoController.java
+├── dto
+│   └── ContatoDTO.java
+├── model
+│   ├── Contato.java
+│   ├── ContatoPessoal.java
+│   ├── ContatoProfissional.java
+│   ├── Favoritavel.java
+│   ├── TipoContato.java
+│   └── Usuario.java
+├── repository
+│   ├── ContatoRepository.java
+│   └── UsuarioRepository.java
+└── service
+    ├── ContatoService.java
+    └── CustomUserDetailsService.java
+```
 
 ## Funcionalidades
 
-- Cadastrar contato pessoal (com opção de marcar como favorito)
-- Cadastrar contato profissional (com empresa)
-- Listar todos os contatos
-- Buscar contato por nome
-- Remover contato
-- Atualizar telefone de um contato
-- Listar apenas os contatos pessoais favoritos
+- autenticação com usuário armazenado no SQLite;
+- senha protegida com BCrypt;
+- cadastro de contato pessoal;
+- cadastro de contato profissional;
+- listagem de contatos;
+- busca por nome;
+- atualização de contatos;
+- exclusão de contatos;
+- favoritar/desfavoritar contatos pessoais;
+- interface web com Thymeleaf;
+- persistência em arquivo SQLite (`agenda.db`).
 
-## Estrutura do projeto
+## Usuário inicial
 
+Na primeira execução é criado um usuário administrador caso ele ainda não exista.
+
+```text
+Usuário: admin
+Senha: Admin@123
 ```
-src/main/java/
-├── app/
-│   └── App.java                  # Classe principal (menu e interação com o usuário)
-└── model/
-    ├── Contato.java               # Classe abstrata base para os contatos
-    ├── ContatoPessoal.java        # Contato pessoal (implementa Favoritavel)
-    ├── ContatoProfissional.java   # Contato profissional (com atributo empresa)
-    ├── Favoritavel.java           # Interface com o contrato de favoritar
-    └── Agenda.java                # Repository: guarda e manipula a lista de contatos
+
+A senha acima é somente o padrão didático. Para alterá-la sem modificar o código, defina as variáveis de ambiente:
+
+```text
+AGENDA_ADMIN_USERNAME
+AGENDA_ADMIN_PASSWORD
 ```
 
-## Conceitos de POO aplicados
+A senha gravada no banco nunca é armazenada em texto puro: ela é codificada com BCrypt.
 
-- **Classe abstrata**: `Contato` não pode ser instanciada diretamente, servindo apenas de base para `ContatoPessoal` e `ContatoProfissional`.
-- **Herança**: `ContatoPessoal` e `ContatoProfissional` herdam nome e telefone de `Contato`.
-- **Interface**: `Favoritavel` define um contrato (`favoritar()` e `isFavorito()`) implementado apenas por `ContatoPessoal`.
-- **Polimorfismo**: a `Agenda` guarda `Contato` de forma genérica em um `ArrayList<Contato>`, mas cada objeto se comporta conforme sua classe real.
-- **Encapsulamento**: atributos são privados e acessados/alterados por meio de getters e setters.
-
-## Requisitos
-
-- Java 17 ou superior
-- Maven 3.8+
-
-## Como executar
-
-Rodar diretamente com o Maven:
+## Executar
 
 ```bash
-mvn exec:java
+mvn clean spring-boot:run
 ```
 
-Ou gerar o `.jar` executável e rodar:
+Depois acesse:
 
-```bash
-mvn package
-java -jar target/agenda-memoria.jar
+```text
+http://localhost:8080
 ```
 
-## Observações
+## SQLite
 
-Os dados são armazenados apenas em memória (`ArrayList`): ao encerrar a aplicação, todos os contatos cadastrados são perdidos.
+O banco é criado no arquivo:
+
+```text
+agenda.db
+```
+
+O arquivo está no `.gitignore`, portanto os dados locais de cada estudante não são enviados ao GitHub.
+
+## Observação didática
+
+Não foram adicionados testes automatizados nesta versão, conforme o recorte pedagógico definido para a disciplina.

@@ -1,63 +1,58 @@
-package br.gov.rn.eejk.model; // Define que esta classe pertence ao pacote model
+package br.gov.rn.eejk.model; // Define que esta classe pertence à camada de modelo da aplicação
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Inheritance;
-import jakarta.persistence.InheritanceType;
-import jakarta.persistence.Table;
+import jakarta.persistence.Column; // Importa a anotação usada para configurar colunas do banco
+import jakarta.persistence.DiscriminatorColumn; // Importa a anotação que cria a coluna responsável por diferenciar os tipos de contato
+import jakarta.persistence.Entity; // Importa a anotação que transforma a classe em entidade JPA
+import jakarta.persistence.GeneratedValue; // Importa a anotação que permite gerar o identificador automaticamente
+import jakarta.persistence.GenerationType; // Importa as estratégias disponíveis para geração do identificador
+import jakarta.persistence.Id; // Importa a anotação que identifica a chave primária
+import jakarta.persistence.Inheritance; // Importa a anotação usada para configurar herança entre entidades
+import jakarta.persistence.InheritanceType; // Importa as estratégias de herança disponíveis no JPA
+import jakarta.persistence.Table; // Importa a anotação usada para definir o nome da tabela
 
-@Entity
-@Table(name = "TB_CONTATOS")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-public abstract class Contato { // Cria uma classe abstrata chamada Contato
+@Entity // Informa ao JPA que esta classe faz parte do modelo persistente
+@Table(name = "contatos") // Define contatos como a tabela que armazenará toda a hierarquia de contatos
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE) // Guarda contatos pessoais e profissionais em uma única tabela
+@DiscriminatorColumn(name = "tipo") // Cria a coluna tipo para o Hibernate saber qual classe representa cada registro
+public abstract class Contato { // Mantém Contato como classe abstrata para concentrar os dados comuns
 
-    @Id 
-    @Column(name = "CON_ID") // Define que o id será uma coluna na tabela
-    @GeneratedValue(strategy = GenerationType.AUTO) // Define que o id será gerado automaticamente
-    private Integer id; // Atributo privado para guardar o id do contato
-    
-    @Column(name = "CON_NOME", nullable = false) // Define que o nome será uma coluna na tabela e não pode ser nulo
-    private String nome; // Atributo privado para guardar o nome do contato
-    
-    @Column(name = "CON_TELEFONE", nullable = false) // Define que o telefone será uma coluna na tabela e não pode ser nulo
-    private String telefone; // Atributo privado para guardar o telefone do contato
+    @Id // Define id como chave primária da tabela
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Deixa o SQLite gerar um identificador numérico automaticamente
+    private Long id; // Guarda o identificador único de cada contato
 
-    public Contato() {} // Construtor padrão da classe Contato
+    @Column(nullable = false, length = 120) // Torna o nome obrigatório e limita seu tamanho no banco
+    private String nome; // Guarda o nome do contato
 
-    public Contato(String nome, String telefone) { // Construtor da classe Contato
-        this.nome = nome; // Guarda o nome recebido no atributo nome
-        this.telefone = telefone; // Guarda o telefone recebido no atributo telefone
+    @Column(nullable = false, length = 30) // Torna o telefone obrigatório e limita seu tamanho no banco
+    private String telefone; // Guarda o telefone do contato
+
+    protected Contato() { // Oferece o construtor vazio exigido pelo JPA para recriar objetos vindos do banco
     }
 
-    public Integer getId() { // Método para acessar o id do contato
-        return this.id; // Retorna o id do contato
+    protected Contato(String nome, String telefone) { // Permite que as classes filhas inicializem os dados comuns
+        this.nome = nome; // Guarda o nome recebido no objeto
+        this.telefone = telefone; // Guarda o telefone recebido no objeto
     }
 
-    public void setId(Integer id) { // Método para alterar o id do contato
-        this.id = id; // Atualiza o id do contato
+    public Long getId() { // Permite consultar o identificador sem expor diretamente o atributo
+        return id; // Retorna o identificador do contato
     }
 
-    public String getNome() { // Método para acessar o nome do contato
-        return this.nome; // Retorna o nome do contato
+    public String getNome() { // Permite consultar o nome respeitando o encapsulamento
+        return nome; // Retorna o nome do contato
     }
 
-    public String getTelefone() { // Método para acessar o telefone do contato
-        return this.telefone; // Retorna o telefone do contato
+    public void setNome(String nome) { // Permite atualizar o nome de forma controlada
+        this.nome = nome; // Substitui o nome atual pelo novo valor
     }
 
-    public void setTelefone(String telefone) { // Método para alterar o telefone do contato
-        this.telefone = telefone; // Atualiza o telefone do contato
+    public String getTelefone() { // Permite consultar o telefone respeitando o encapsulamento
+        return telefone; // Retorna o telefone do contato
     }
 
-    public abstract String getTipo(); // Método abstrato que obriga as classes filhas a informarem o tipo
-
-    @Override // Indica que estamos sobrescrevendo o método toString
-    public String toString() { // Método que define como o contato será exibido
-        return "Tipo: " + getTipo() // Exibe o tipo do contato
-                + " | Nome: " + nome // Exibe o nome do contato
-                + " | Telefone: " + telefone; // Exibe o telefone do contato
+    public void setTelefone(String telefone) { // Permite atualizar o telefone de forma controlada
+        this.telefone = telefone; // Substitui o telefone atual pelo novo valor
     }
+
+    public abstract TipoContato getTipo(); // Obriga cada classe filha a informar se é pessoal ou profissional
 }

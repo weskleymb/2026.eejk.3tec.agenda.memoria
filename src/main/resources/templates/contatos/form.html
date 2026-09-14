@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${edicao ? 'Editar contato' : 'Novo contato'} + ' | Agenda EETIJK'">Contato</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <strong>Agenda EETIJK</strong>
+        <span class="subtitle">Cadastro de contato</span>
+    </div>
+    <a class="btn ghost" th:href="@{/contatos}">Voltar</a>
+</header>
+
+<main class="container narrow">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">AGENDA</p>
+            <h1 th:text="${edicao ? 'Editar contato' : 'Novo contato'}">Novo contato</h1>
+            <p class="muted">Os dados serão persistidos no banco SQLite.</p>
+        </div>
+    </section>
+
+    <div class="alert error" th:if="${erro}" th:text="${erro}"></div>
+
+    <form th:action="@{/contatos/salvar}" th:object="${contato}" method="post" class="form-card">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="field">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" th:field="*{tipo}" th:disabled="${edicao}" required>
+                <option value="">Selecione...</option>
+                <option th:each="tipo : ${tipos}" th:value="${tipo}" th:text="${tipo}"></option>
+            </select>
+            <input th:if="${edicao}" type="hidden" th:field="*{tipo}">
+            <small class="field-error" th:errors="*{tipo}"></small>
+        </div>
+
+        <div class="field">
+            <label for="nome">Nome</label>
+            <input id="nome" type="text" th:field="*{nome}" maxlength="120" required>
+            <small class="field-error" th:errors="*{nome}"></small>
+        </div>
+
+        <div class="field">
+            <label for="telefone">Telefone</label>
+            <input id="telefone" type="text" th:field="*{telefone}" maxlength="30" required>
+            <small class="field-error" th:errors="*{telefone}"></small>
+        </div>
+
+        <div class="field">
+            <label for="empresa">Empresa <span class="muted">(contato profissional)</span></label>
+            <input id="empresa" type="text" th:field="*{empresa}" maxlength="120">
+            <small class="field-error" th:errors="*{empresa}"></small>
+        </div>
+
+        <label class="checkbox-row">
+            <input type="checkbox" th:field="*{favorito}">
+            <span>Marcar como favorito <span class="muted">(contato pessoal)</span></span>
+        </label>
+
+        <div class="actions end">
+            <a class="btn ghost" th:href="@{/contatos}">Cancelar</a>
+            <button class="btn primary" type="submit">Salvar contato</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

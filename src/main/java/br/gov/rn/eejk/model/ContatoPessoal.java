@@ -1,31 +1,41 @@
-package br.gov.rn.eejk.model; // Define que esta classe pertence ao pacote model
+package br.gov.rn.eejk.model; // Define que esta classe pertence à camada de modelo
 
-public class ContatoPessoal extends Contato implements Favoritavel { // ContatoPessoal herda de Contato e implementa Favoritavel
+import jakarta.persistence.Column; // Importa a anotação usada para configurar a coluna favorito
+import jakarta.persistence.DiscriminatorValue; // Importa a anotação que identifica este tipo na herança SINGLE_TABLE
+import jakarta.persistence.Entity; // Importa a anotação que transforma a classe em entidade JPA
 
-    private boolean favorito; // Atributo que indica se o contato é favorito
+@Entity // Informa ao JPA que contatos pessoais devem ser persistidos
+@DiscriminatorValue("PESSOAL") // Grava PESSOAL na coluna tipo para registros desta classe
+public class ContatoPessoal extends Contato implements Favoritavel { // Reaproveita os dados de Contato e mantém o comportamento Favoritavel
 
-    public ContatoPessoal(String nome, String telefone) { // Construtor da classe ContatoPessoal
-        super(nome, telefone); // Chama o construtor da classe Contato
-        this.favorito = false; // Define que o contato começa como não favorito
+    @Column(nullable = false) // Garante que o banco sempre saiba se o contato é favorito ou não
+    private boolean favorito; // Guarda o estado de favorito do contato pessoal
+
+    protected ContatoPessoal() { // Construtor vazio usado pelo JPA ao reconstruir o objeto a partir do banco
     }
 
-    @Override // Indica que estamos implementando o método abstrato da classe Contato
-    public String getTipo() { // Método que retorna o tipo do contato
-        return "Pessoal"; // Retorna o texto Pessoal
+    public ContatoPessoal(String nome, String telefone, boolean favorito) { // Construtor usado pela aplicação ao cadastrar um contato pessoal
+        super(nome, telefone); // Envia nome e telefone para a classe mãe
+        this.favorito = favorito; // Guarda a escolha inicial de favorito
     }
 
-    @Override // Indica que estamos implementando o método da interface Favoritavel
-    public void favoritar() { // Método para marcar o contato como favorito
-        this.favorito = true; // Altera favorito para verdadeiro
+    @Override // Indica que o método implementa o contrato definido em Favoritavel
+    public void favoritar() { // Marca o contato como favorito
+        this.favorito = true; // Altera o estado para verdadeiro
     }
 
-    public boolean isFavorito() { // Método para verificar se o contato é favorito
-        return this.favorito; // Retorna true ou false
+    @Override // Indica que o método implementa o contrato definido em Favoritavel
+    public void desfavoritar() { // Remove o contato da lista de favoritos
+        this.favorito = false; // Altera o estado para falso
     }
 
-    @Override // Indica que estamos sobrescrevendo o método toString
-    public String toString() { // Método que define como o contato pessoal será exibido
-        return super.toString() // Usa o texto criado pela classe Contato
-                + " | Favorito: " + (favorito ? "Sim" : "Não"); // Exibe se é favorito ou não
+    @Override // Indica que o método implementa o contrato definido em Favoritavel
+    public boolean isFavorito() { // Permite consultar o estado de favorito
+        return favorito; // Retorna verdadeiro ou falso
+    }
+
+    @Override // Implementa o método abstrato herdado de Contato
+    public TipoContato getTipo() { // Informa o tipo específico deste objeto
+        return TipoContato.PESSOAL; // Retorna o tipo PESSOAL
     }
 }

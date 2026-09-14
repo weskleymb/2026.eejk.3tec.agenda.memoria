@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contatos | Agenda EETIJK</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <strong>Agenda EETIJK</strong>
+        <span class="subtitle">Spring Boot + JPA + SQLite</span>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button class="btn ghost" type="submit">Sair</button>
+    </form>
+</header>
+
+<main class="container">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">DESENVOLVIMENTO DE SISTEMAS</p>
+            <h1>Meus contatos</h1>
+            <p class="muted">Cadastre, pesquise, edite e organize contatos persistidos no SQLite.</p>
+        </div>
+        <a class="btn primary" th:href="@{/contatos/novo}">+ Novo contato</a>
+    </section>
+
+    <div class="alert success" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alert error" th:if="${erro}" th:text="${erro}"></div>
+
+    <form th:action="@{/contatos}" method="get" class="search-form">
+        <input type="search" name="busca" th:value="${busca}" placeholder="Buscar contato pelo nome...">
+        <button class="btn secondary" type="submit">Buscar</button>
+        <a class="btn ghost" th:if="${busca != ''}" th:href="@{/contatos}">Limpar</a>
+    </form>
+
+    <section class="empty-state" th:if="${#lists.isEmpty(contatos)}">
+        <h2>Nenhum contato encontrado</h2>
+        <p>Cadastre um novo contato ou altere o termo pesquisado.</p>
+    </section>
+
+    <section class="contact-grid" th:unless="${#lists.isEmpty(contatos)}">
+        <article class="contact-card" th:each="contato : ${contatos}">
+            <div class="card-head">
+                <div>
+                    <span class="badge" th:text="${contato.tipo}">TIPO</span>
+                    <h2 th:text="${contato.nome}">Nome</h2>
+                </div>
+                <span class="favorite-star" th:if="${contato.tipo.name() == 'PESSOAL' and contato.favorito}">★</span>
+            </div>
+
+            <dl>
+                <div>
+                    <dt>Telefone</dt>
+                    <dd th:text="${contato.telefone}">Telefone</dd>
+                </div>
+                <div th:if="${contato.tipo.name() == 'PROFISSIONAL'}">
+                    <dt>Empresa</dt>
+                    <dd th:text="${contato.empresa}">Empresa</dd>
+                </div>
+            </dl>
+
+            <div class="actions">
+                <a class="btn secondary" th:href="@{/contatos/{id}/editar(id=${contato.id})}">Editar</a>
+
+                <form th:if="${contato.tipo.name() == 'PESSOAL'}" th:action="@{/contatos/{id}/favorito(id=${contato.id})}" method="post">
+                    <button class="btn ghost" type="submit" th:text="${contato.favorito ? 'Desfavoritar' : 'Favoritar'}">Favoritar</button>
+                </form>
+
+                <form th:action="@{/contatos/{id}/excluir(id=${contato.id})}" method="post" onsubmit="return confirm('Deseja realmente excluir este contato?');">
+                    <button class="btn danger" type="submit">Excluir</button>
+                </form>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>
